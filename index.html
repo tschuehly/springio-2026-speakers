@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spring I/O 2026 — Broadcom Speakers</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --surface: #1a1d24;
+    --surface-checked: #1e3a2e;
+    --border: #2a2f3a;
+    --border-checked: #4ade80;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --accent: #4ade80;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 2rem 1rem;
+  }
+  header {
+    max-width: 1200px;
+    margin: 0 auto 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  h1 { margin: 0; font-size: 1.5rem; }
+  .subtitle { color: var(--muted); font-size: 0.9rem; }
+  .counter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .counter strong { color: var(--accent); }
+  .reset {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .reset:hover { color: var(--text); border-color: var(--muted); }
+  .grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    position: relative;
+    user-select: none;
+  }
+  .card:hover { border-color: var(--muted); }
+  .card:active { transform: scale(0.98); }
+  .card.checked {
+    background: var(--surface-checked);
+    border-color: var(--border-checked);
+  }
+  .photo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #2a2f3a;
+  }
+  .name {
+    font-weight: 600;
+    text-align: center;
+    font-size: 0.95rem;
+    line-height: 1.2;
+  }
+  .checkbox {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 22px;
+    height: 22px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Spring I/O 2026 — Broadcom Speakers</h1>
+    <div class="subtitle">Check the cards you've collected.</div>
+  </div>
+  <div style="display:flex; gap:0.75rem; align-items:center;">
+    <div class="counter"><strong id="count">0</strong> / <span id="total">0</span></div>
+    <button class="reset" id="reset">Reset</button>
+  </div>
+</header>
+<main class="grid" id="grid"></main>
+<script>
+  const SPEAKERS = [
+    { slug: "adib-saikali",          name: "Adib Saikali",          img: "adib-saikali.jpeg" },
+    { slug: "andreas-lange",         name: "Andreas Lange",         img: "andreas-lange.jpg"  },
+    { slug: "christian-tzolov",      name: "Christian Tzolov",      img: "christian-tzolov.jpeg" },
+    { slug: "daniel-garnier-moiroux",name: "Daniel Garnier-Moiroux",img: "daniel-garnier-moiroux.jpg" },
+    { slug: "dariusz-jedrzejczyk",   name: "Dariusz Jędrzejczyk",   img: "dariusz-jedrzejczyk.jpg" },
+    { slug: "dave-syer",             name: "Dave Syer",             img: "dave-syer.jpeg" },
+    { slug: "david-caron",           name: "David Caron",           img: "david-caron.jpeg" },
+    { slug: "gregory-green",         name: "Gregory Green",         img: "gregory-green.jpg" },
+    { slug: "jonatan-ivanov",        name: "Jonatan Ivanov",        img: "jonatan-ivanov.jpg" },
+    { slug: "josh-long",             name: "Josh Long",             img: "josh-long.jpg" },
+    { slug: "juergen-hoeller",       name: "Juergen Hoeller",       img: "juergen-hoeller.jpg" },
+    { slug: "mark-paluch",           name: "Mark Paluch",           img: "mark-paluch.jpg" },
+    { slug: "mark-pollack",          name: "Mark Pollack",          img: "mark-pollack.jpg" },
+    { slug: "moritz-halbritter",     name: "Moritz Halbritter",     img: "moritz-halbritter.jpg" },
+    { slug: "neven-cvetkovic",       name: "Neven Cvetkovic",       img: "neven-cvetkovic.jpg" },
+    { slug: "oded-shopen",           name: "Oded Shopen",           img: "oded-shopen.jpeg" },
+    { slug: "oliver-drotbohm",       name: "Oliver Drotbohm",       img: "oliver-drotbohm.png" },
+    { slug: "raquel-pau",            name: "Raquel Pau",            img: "raquel-pau.jpg" },
+    { slug: "rossen-stoyanchev",     name: "Rossen Stoyanchev",     img: "rossen-stoyanchev.jpg" },
+    { slug: "sebastien-deleuze",     name: "Sébastien Deleuze",     img: "sebastien-deleuze.jpg" },
+    { slug: "timo-salm",             name: "Timo Salm",             img: "timo-salm.jpg" },
+    { slug: "tommy-ludwig",          name: "Tommy Ludwig",          img: "tommy-ludwig.jpeg" },
+  ];
+
+  const STORAGE_KEY = "springio2026-collected";
+  const IMG_BASE = "https://2026.springio.net/images/speakers/";
+
+  function loadState() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+    catch { return {}; }
+  }
+  function saveState(state) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  const state = loadState();
+  const grid = document.getElementById("grid");
+  const countEl = document.getElementById("count");
+  const totalEl = document.getElementById("total");
+  totalEl.textContent = SPEAKERS.length;
+
+  function updateCount() {
+    const n = Object.values(state).filter(Boolean).length;
+    countEl.textContent = n;
+  }
+
+  function render() {
+    grid.innerHTML = "";
+    for (const s of SPEAKERS) {
+      const card = document.createElement("div");
+      card.className = "card" + (state[s.slug] ? " checked" : "");
+      card.innerHTML = `
+        <input type="checkbox" class="checkbox" ${state[s.slug] ? "checked" : ""} aria-label="Collected ${s.name}">
+        <img class="photo" src="${IMG_BASE}${s.img}" alt="${s.name}" loading="lazy">
+        <div class="name">${s.name}</div>
+      `;
+      const cb = card.querySelector(".checkbox");
+      const toggle = (e) => {
+        if (e.target !== cb) cb.checked = !cb.checked;
+        state[s.slug] = cb.checked;
+        saveState(state);
+        card.classList.toggle("checked", cb.checked);
+        updateCount();
+      };
+      card.addEventListener("click", toggle);
+      cb.addEventListener("click", (e) => e.stopPropagation());
+      cb.addEventListener("change", () => {
+        state[s.slug] = cb.checked;
+        saveState(state);
+        card.classList.toggle("checked", cb.checked);
+        updateCount();
+      });
+      grid.appendChild(card);
+    }
+    updateCount();
+  }
+
+  document.getElementById("reset").addEventListener("click", () => {
+    if (!confirm("Reset all checkboxes?")) return;
+    for (const k of Object.keys(state)) delete state[k];
+    saveState(state);
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
