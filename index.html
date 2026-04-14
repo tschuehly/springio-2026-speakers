@@ -163,9 +163,17 @@
     countEl.textContent = n;
   }
 
+  function sorted() {
+    return [...SPEAKERS].sort((a, b) => {
+      const ac = state[a.slug] ? 1 : 0;
+      const bc = state[b.slug] ? 1 : 0;
+      return ac - bc;
+    });
+  }
+
   function render() {
     grid.innerHTML = "";
-    for (const s of SPEAKERS) {
+    for (const s of sorted()) {
       const card = document.createElement("div");
       card.className = "card" + (state[s.slug] ? " checked" : "");
       card.innerHTML = `
@@ -174,21 +182,18 @@
         <div class="name">${s.name}</div>
       `;
       const cb = card.querySelector(".checkbox");
-      const toggle = (e) => {
-        if (e.target !== cb) cb.checked = !cb.checked;
-        state[s.slug] = cb.checked;
+      const setChecked = (checked) => {
+        state[s.slug] = checked;
         saveState(state);
-        card.classList.toggle("checked", cb.checked);
         updateCount();
+        render();
       };
-      card.addEventListener("click", toggle);
-      cb.addEventListener("click", (e) => e.stopPropagation());
-      cb.addEventListener("change", () => {
-        state[s.slug] = cb.checked;
-        saveState(state);
-        card.classList.toggle("checked", cb.checked);
-        updateCount();
+      card.addEventListener("click", (e) => {
+        if (e.target === cb) return;
+        setChecked(!cb.checked);
       });
+      cb.addEventListener("click", (e) => e.stopPropagation());
+      cb.addEventListener("change", () => setChecked(cb.checked));
       grid.appendChild(card);
     }
     updateCount();
